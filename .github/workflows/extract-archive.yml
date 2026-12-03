@@ -1,0 +1,32 @@
+name: Extract project archive
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    if: "!startsWith(github.event.head_commit.message, 'Extract project archive contents')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install archive extractor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y p7zip-full
+      - name: Extract project
+        run: |
+          7z x -y Shadow_flime.rar -o.
+          git status --short
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Shadow_flime
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract project archive contents"
+            git push
+          fi
